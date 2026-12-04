@@ -7,6 +7,8 @@ const categories = new Map([
 ]);
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/bmp"]);
 
+const batchSize = 20;
+const more = document.querySelector("#gallery-more");
 const search = document.querySelector("#search");
 const category = document.querySelector("#category");
 const gallery = document.querySelector("#gallery");
@@ -18,6 +20,8 @@ const download = document.querySelector("#download");
 const imageStatus = document.querySelector("#image-status");
 
 let photos = [];
+let matching = [];
+let renderedCount = 0;
 let currentRequest;
 let objectUrl;
 
@@ -49,7 +53,7 @@ async function listChildren(folder, condition) {
     const url = driveUrl("files", {
       q: "'" + folder.id + "' in parents and trashed = false and " + condition,
       fields: "nextPageToken,files(id,name,mimeType,thumbnailLink,resourceKey)",
-      pageSize: "100",
+      pageSize: "1000",
     });
     if (pageToken) url.searchParams.set("pageToken", pageToken);
 
@@ -71,18 +75,26 @@ function setStatus(message) {
 function renderGallery() {
   const term = normalize(search.value.trim());
   const selected = category.value;
-  const matching = photos.filter((file) =>
+  matching = photos.filter((file) =>
     (!selected || selected === file.category) && (normalize(displayName(file)).includes(term) || normalize(file.name).includes(term))
   );
 
-  gallery.replaceChildren(...matching.map((file) => {
+  renderedCount = 0;
+  gallery.replaceChildren();
+  appendBatch();
+  setStatus(matching.length ? "" : "No hay imágenes para mostrar.");
+}
+
+function appendBatch() {
+  const batch = matching.slice(renderedCount, renderedCount + batchSize);
+  gallery.append(...batch.map((file, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "photo";
 
     const picture = document.createElement("img");
     picture.alt = "";
-    picture.loading = "lazy";
+    picture.loading = renderedCount + index < 4 ? "eager" : "lazy";
     picture.decoding = "async";
     if (file.mimeType === "image/png" || !file.thumbnailLink) {
       // Drive thumbnails can flatten PNG transparency onto black.
@@ -98,7 +110,16 @@ function renderGallery() {
     button.addEventListener("click", () => openImage(file));
     return button;
   }));
-  setStatus(matching.length ? "" : "No hay imágenes para mostrar.");
+  renderedCount += batch.length;
+  more.hidden = renderedCount >= matching.length;
+}
+
+more.addEventListener("click", appendBatch);
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !more.hidden) appendBatch();
+  }, { rootMargin: "0px 0px 320px 0px" });
+  observer.observe(more);
 }
 
 function releaseImage() {

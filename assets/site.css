@@ -88,12 +88,13 @@ a.card:hover, a.card:focus-visible {
 .vegetation-toolbar .top { padding-bottom: 10px; }
 .gallery-controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 10px 0; }
 .gallery-controls :is(input, select) { min-width: 0; max-width: 100%; }
-.gallery-controls :is(input, select), .viewer button {
+.gallery-controls :is(input, select), .gallery-more, .viewer button {
   background: var(--paper);
   border: 1px solid var(--ink);
   border-radius: 0;
   padding: 9px 12px;
 }
+.gallery-more { display: block; margin: 20px auto 0; cursor: pointer; }
 .gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 13px; }
 .photo {
   position: relative;
