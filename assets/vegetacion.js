@@ -1,4 +1,4 @@
-const apiKey = "";
+const apiKey = "AIzaSyAYQFC0N3d5I7M9VXWX0MfLJ3njhDX52_Y";
 const rootFolder = "1Dfek-7EZS0RFCxd7dffhiIhCe6CgqBOJ";
 const folderType = "application/vnd.google-apps.folder";
 const categories = new Map([
