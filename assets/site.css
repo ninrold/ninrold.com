@@ -75,6 +75,8 @@ a.card:hover, a.card:focus-visible {
 .games a:last-child { border-bottom: 1px solid var(--line); }
 .games a:hover { color: var(--red); }
 
+.vegetation-page { --paper: #fff; }
+
 .gallery-controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
 .gallery-controls :is(input, select), .viewer button {
   background: var(--paper);
