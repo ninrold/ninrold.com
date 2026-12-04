@@ -116,6 +116,14 @@ a.card:hover, a.card:focus-visible {
   object-fit: contain;
   transition: opacity var(--motion);
 }
+.photo-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: 500% 400%;
+  background-repeat: no-repeat;
+  transition: opacity var(--motion);
+}
 .photo-name {
   position: absolute;
   inset: 0;
@@ -128,13 +136,13 @@ a.card:hover, a.card:focus-visible {
   pointer-events: none;
   transition: opacity var(--motion);
 }
-.photo:is(:hover, :focus-visible) img { opacity: .24; }
+.photo:is(:hover, :focus-visible) :is(img, .photo-preview) { opacity: .24; }
 .photo:is(:hover, :focus-visible) .photo-name { opacity: 1; }
 .viewer { width: min(850px, 92vw); max-height: 92dvh; background: #fff; color: var(--ink); border: 1px solid; padding: 18px; }
 .viewer::backdrop { background: rgb(0 0 0 / .72); }
 .viewer-header, .viewer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .viewer h2 { margin: 0; overflow-wrap: anywhere; }
-.viewer img { display: block; width: 100%; height: min(63dvh, 620px); object-fit: contain; background: #fff; margin: 16px 0; }
+.viewer .photo-preview { width: min(100%, 60dvh, 620px); margin: 16px auto; }
 
 @media (max-width: 720px) {
   .shell { padding: 17px; }
@@ -143,6 +151,6 @@ a.card:hover, a.card:focus-visible {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  a.card, .photo img, .photo-name { transition: none; }
+  a.card, .photo img, .photo-preview, .photo-name { transition: none; }
   a.card:hover, a.card:focus-visible { transform: none; }
 }

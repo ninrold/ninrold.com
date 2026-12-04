@@ -1,12 +1,3 @@
-const apiKey = "AIzaSyAYQFC0N3d5I7M9VXWX0MfLJ3njhDX52_Y";
-const rootFolder = "1Dfek-7EZS0RFCxd7dffhiIhCe6CgqBOJ";
-const folderType = "application/vnd.google-apps.folder";
-const categories = new Map([
-  ["arboles en planta", "planta"],
-  ["arboles en vista", "vista"],
-]);
-const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/bmp"]);
-
 const batchSize = 20;
 const more = document.querySelector("#gallery-more");
 const search = document.querySelector("#search");
@@ -16,14 +7,12 @@ const status = document.querySelector("#gallery-status");
 const viewer = document.querySelector("#viewer");
 const title = document.querySelector("#image-title");
 const original = document.querySelector("#original");
-const download = document.querySelector("#download");
-const imageStatus = document.querySelector("#image-status");
+const originalLink = document.querySelector("#original-link");
 
+const previewFolder = "/assets/vegetacion-previews/";
 let photos = [];
 let matching = [];
 let renderedCount = 0;
-let currentRequest;
-let objectUrl;
 
 const normalize = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
 function displayName(file) {
@@ -33,38 +22,6 @@ function displayName(file) {
 
   const species = meye[1].replace(/[-_]+/g, " ");
   return species[0].toLocaleUpperCase("es") + species.slice(1);
-}
-
-function driveUrl(path, params) {
-  const url = new URL("https://www.googleapis.com/drive/v3/" + path);
-  url.search = new URLSearchParams({ key: apiKey, ...params });
-  return url;
-}
-
-function resourceHeaders(file) {
-  return file.resourceKey ? { "X-Goog-Drive-Resource-Keys": file.id + "/" + file.resourceKey } : {};
-}
-
-async function listChildren(folder, condition) {
-  const files = [];
-  let pageToken;
-
-  do {
-    const url = driveUrl("files", {
-      q: "'" + folder.id + "' in parents and trashed = false and " + condition,
-      fields: "nextPageToken,files(id,name,mimeType,thumbnailLink,resourceKey)",
-      pageSize: "1000",
-    });
-    if (pageToken) url.searchParams.set("pageToken", pageToken);
-
-    const response = await fetch(url, { headers: resourceHeaders(folder) });
-    if (!response.ok) throw new Error("Drive " + response.status);
-    const page = await response.json();
-    files.push(...page.files);
-    pageToken = page.nextPageToken;
-  } while (pageToken);
-
-  return files;
 }
 
 function setStatus(message) {
@@ -87,21 +44,14 @@ function renderGallery() {
 
 function appendBatch() {
   const batch = matching.slice(renderedCount, renderedCount + batchSize);
-  gallery.append(...batch.map((file, index) => {
+  gallery.append(...batch.map((file) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "photo";
 
-    const picture = document.createElement("img");
-    picture.alt = "";
-    picture.loading = renderedCount + index < 4 ? "eager" : "lazy";
-    picture.decoding = "async";
-    if (file.mimeType === "image/png" || !file.thumbnailLink) {
-      // Drive thumbnails can flatten PNG transparency onto black.
-      picture.src = driveUrl("files/" + encodeURIComponent(file.id), { alt: "media" }).href;
-    } else {
-      picture.src = file.thumbnailLink;
-    }
+    const picture = document.createElement("span");
+    picture.className = "photo-preview";
+    setPreview(picture, file.preview);
 
     const caption = document.createElement("span");
     caption.className = "photo-name";
@@ -122,76 +72,30 @@ if ("IntersectionObserver" in window) {
   observer.observe(more);
 }
 
-function releaseImage() {
-  currentRequest?.abort();
-  original.removeAttribute("src");
-  original.hidden = true;
-  download.hidden = true;
-  download.removeAttribute("href");
-  if (objectUrl) URL.revokeObjectURL(objectUrl);
-  objectUrl = undefined;
+function setPreview(element, [sheet, column, row]) {
+  element.style.backgroundImage = `url("${previewFolder}${sheet}")`;
+  element.style.backgroundPosition = `${column * 25}% ${row * 100 / 3}%`;
 }
 
-async function openImage(file) {
-  releaseImage();
+function openImage(file) {
   title.textContent = displayName(file);
-  original.alt = title.textContent;
-  imageStatus.textContent = "Cargando imagen…";
+  setPreview(original, file.preview);
+  originalLink.href = file.url;
   viewer.showModal();
-
-  const request = new AbortController();
-  currentRequest = request;
-  try {
-    const url = driveUrl("files/" + encodeURIComponent(file.id), { alt: "media" });
-    const response = await fetch(url, {
-      headers: resourceHeaders(file),
-      signal: request.signal,
-    });
-    if (!response.ok) throw new Error("Drive " + response.status);
-    const blob = await response.blob();
-    if (request.signal.aborted) return;
-
-    objectUrl = URL.createObjectURL(blob);
-    original.src = objectUrl;
-    original.hidden = false;
-    download.href = objectUrl;
-    download.download = file.name;
-    download.hidden = false;
-    imageStatus.textContent = "";
-  } catch {
-    if (!request.signal.aborted) imageStatus.textContent = "No se pudo cargar el original.";
-  }
 }
-
-viewer.addEventListener("close", releaseImage);
 
 async function loadGallery() {
-  if (!apiKey) {
-    setStatus("La galería aún no está conectada a Drive.");
-    return;
-  }
-
   setStatus("Cargando imágenes…");
   try {
-    const folders = await listChildren({ id: rootFolder }, "mimeType = '" + folderType + "'");
-    const groups = folders.filter((folder) => categories.has(normalize(folder.name.trim())));
-    if (!groups.length) {
-      setStatus("No se encontraron las carpetas de Vegetación.");
-      return;
-    }
-
-    const results = await Promise.all(groups.map(async (folder) => {
-      const files = await listChildren(folder, "mimeType contains 'image/'");
-      const type = categories.get(normalize(folder.name.trim()));
-      return files.filter((file) => imageTypes.has(file.mimeType))
-        .map((file) => ({ ...file, category: type }));
-    }));
-    photos = results.flat().sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
+    const response = await fetch(previewFolder + "catalog.json?v=1");
+    if (!response.ok) throw new Error("No se pudo cargar el catálogo");
+    photos = await response.json();
+    photos.sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
     search.addEventListener("input", renderGallery);
     category.addEventListener("change", renderGallery);
     renderGallery();
   } catch {
-    setStatus("No se pudo abrir la galería de Drive.");
+    setStatus("No se pudo abrir la galería.");
   }
 }
 
