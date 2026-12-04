@@ -4,16 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vegetación · Ninrold</title>
-  <link rel="stylesheet" href="/assets/site.css?v=vegetacion-3">
+  <link rel="stylesheet" href="/assets/site.css?v=vegetacion-4">
   <script type="module" src="/assets/vegetacion.js?v=vegetacion-2"></script>
 </head>
 <body class="shell vegetation-page">
-  <header class="top">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Ninrold</a>
-    <nav aria-label="Ruta"><a href="/arquitectura/">Arquitectura</a> / <a href="/arquitectura/recursos/">Recursos</a></nav>
-  </header>
-  <main>
-    <h1>Vegetación</h1>
+  <header class="vegetation-toolbar">
+    <div class="top">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Ninrold</a>
+      <nav aria-label="Ruta"><a href="/arquitectura/">Arquitectura</a> / <a href="/arquitectura/recursos/">Recursos</a></nav>
+    </div>
     <div class="gallery-controls">
       <input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
       <select id="category" aria-label="Filtrar tipo de árbol">
@@ -22,6 +21,9 @@
         <option value="vista">Árboles en vista</option>
       </select>
     </div>
+  </header>
+  <main>
+    <h1>Vegetación</h1>
     <p id="gallery-status" role="status" hidden></p>
     <div class="gallery" id="gallery"></div>
     <dialog class="viewer" id="viewer" aria-labelledby="image-title">
