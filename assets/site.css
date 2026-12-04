@@ -56,14 +56,9 @@ h1 {
 a.card {
   transition: color var(--motion), background-color var(--motion), transform var(--motion);
 }
-.photo { transition: border-color var(--motion), transform var(--motion); }
 a.card:hover, a.card:focus-visible {
   color: var(--paper);
   background: var(--ink);
-  transform: translateY(-3px);
-}
-.photo:hover, .photo:focus-visible {
-  border-color: var(--ink);
   transform: translateY(-3px);
 }
 .card[aria-disabled] { color: #625e58; border-color: #a39d94; }
@@ -88,8 +83,40 @@ a.card:hover, a.card:focus-visible {
   padding: 9px 12px;
 }
 .gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 13px; }
-.photo { display: grid; gap: 7px; background: #fff; border: 1px solid var(--line); padding: 7px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 10px;
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition: opacity var(--motion);
+}
+.photo-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  opacity: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: opacity var(--motion);
+}
+.photo:is(:hover, :focus-visible) img { opacity: .24; }
+.photo:is(:hover, :focus-visible) .photo-name { opacity: 1; }
 .viewer { width: min(850px, 92vw); max-height: 92dvh; background: #fff; color: var(--ink); border: 1px solid; padding: 18px; }
 .viewer::backdrop { background: rgb(0 0 0 / .72); }
 .viewer-header, .viewer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -103,6 +130,6 @@ a.card:hover, a.card:focus-visible {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  a.card, .photo { transition: none; }
-  a.card:hover, a.card:focus-visible, .photo:hover, .photo:focus-visible { transform: none; }
+  a.card, .photo img, .photo-name { transition: none; }
+  a.card:hover, a.card:focus-visible { transform: none; }
 }

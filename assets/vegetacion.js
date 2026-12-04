@@ -22,7 +22,14 @@ let currentRequest;
 let objectUrl;
 
 const normalize = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
-const displayName = (file) => file.name.replace(/\.[^.]+$/, "");
+function displayName(file) {
+  const name = file.name.replace(/\.[^.]+$/, "");
+  const meye = /^meye_(.+)_s\d+$/i.exec(name);
+  if (!meye) return name;
+
+  const species = meye[1].replace(/[-_]+/g, " ");
+  return species[0].toLocaleUpperCase("es") + species.slice(1);
+}
 
 function driveUrl(path, params) {
   const url = new URL("https://www.googleapis.com/drive/v3/" + path);
@@ -65,7 +72,7 @@ function renderGallery() {
   const term = normalize(search.value.trim());
   const selected = category.value;
   const matching = photos.filter((file) =>
-    (!selected || selected === file.category) && normalize(displayName(file)).includes(term)
+    (!selected || selected === file.category) && (normalize(displayName(file)).includes(term) || normalize(file.name).includes(term))
   );
 
   gallery.replaceChildren(...matching.map((file) => {
@@ -77,9 +84,15 @@ function renderGallery() {
     picture.alt = "";
     picture.loading = "lazy";
     picture.decoding = "async";
-    if (file.thumbnailLink) picture.src = file.thumbnailLink;
+    if (file.mimeType === "image/png" || !file.thumbnailLink) {
+      // Drive thumbnails can flatten PNG transparency onto black.
+      picture.src = driveUrl("files/" + encodeURIComponent(file.id), { alt: "media" }).href;
+    } else {
+      picture.src = file.thumbnailLink;
+    }
 
     const caption = document.createElement("span");
+    caption.className = "photo-name";
     caption.textContent = displayName(file);
     button.append(picture, caption);
     button.addEventListener("click", () => openImage(file));
