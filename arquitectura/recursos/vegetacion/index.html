@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vegetación · Ninrold</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script type="module" src="/assets/vegetacion.js"></script>
+</head>
+<body class="shell">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Ninrold</a>
+    <nav aria-label="Ruta"><a href="/arquitectura/">Arquitectura</a> / <a href="/arquitectura/recursos/">Recursos</a></nav>
+  </header>
+  <main>
+    <h1>Vegetación</h1>
+    <div class="gallery-controls">
+      <input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+      <select id="category" aria-label="Filtrar tipo de árbol">
+        <option value="">Todos</option>
+        <option value="planta">Árboles en planta</option>
+        <option value="vista">Árboles en vista</option>
+      </select>
+    </div>
+    <p id="gallery-status" role="status" hidden></p>
+    <div class="gallery" id="gallery"></div>
+    <dialog class="viewer" id="viewer" aria-labelledby="image-title">
+      <div class="viewer-header">
+        <h2 id="image-title"></h2>
+        <form method="dialog"><button>Cerrar</button></form>
+      </div>
+      <img id="original" alt="">
+      <div class="viewer-actions">
+        <span id="image-status" role="status"></span>
+        <a id="download" hidden>Descargar original</a>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
