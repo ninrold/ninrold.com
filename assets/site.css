@@ -9,6 +9,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
@@ -61,7 +62,8 @@ a.card:hover, a.card:focus-visible {
   background: var(--ink);
   transform: translateY(-3px);
 }
-.card[aria-disabled] { color: #625e58; border-color: #a39d94; }
+.card-unavailable { color: #625e58; border-color: #a39d94; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; }
+.card-unavailable small { font-size: .75em; font-weight: normal; }
 
 .home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, 22%); gap: clamp(22px, 6vw, 75px); margin: clamp(48px, 14vh, 150px) auto; }
 .home .cards { grid-template-columns: 1fr; }
@@ -108,14 +110,6 @@ a.card:hover, a.card:focus-visible {
   background: #fff;
   cursor: pointer;
 }
-.photo img {
-  display: block;
-  width: 100%;
-  min-height: 0;
-  aspect-ratio: 1;
-  object-fit: contain;
-  transition: opacity var(--motion);
-}
 .photo-preview {
   display: block;
   width: 100%;
@@ -136,13 +130,26 @@ a.card:hover, a.card:focus-visible {
   pointer-events: none;
   transition: opacity var(--motion);
 }
-.photo:is(:hover, :focus-visible) :is(img, .photo-preview) { opacity: .24; }
-.photo:is(:hover, :focus-visible) .photo-name { opacity: 1; }
+@media (hover: hover) {
+  .photo:hover .photo-preview { opacity: .24; }
+  .photo:hover .photo-name { opacity: 1; }
+}
+.photo:focus-visible .photo-preview { opacity: .24; }
+.photo:focus-visible .photo-name { opacity: 1; }
 .viewer { width: min(850px, 92vw); max-height: 92dvh; background: #fff; color: var(--ink); border: 1px solid; padding: 18px; }
 .viewer::backdrop { background: rgb(0 0 0 / .72); }
 .viewer-header, .viewer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .viewer h2 { margin: 0; overflow-wrap: anywhere; }
 .viewer .photo-preview { width: min(100%, 60dvh, 620px); margin: 16px auto; }
+
+@media (hover: none) {
+  .photo { aspect-ratio: auto; }
+  .photo:focus-visible .photo-preview { opacity: 1; }
+  .photo-name { position: static; opacity: 1; padding: 6px 0 0; font-size: .875rem; }
+}
+@media (max-width: 380px) {
+  .card { padding: 12px; overflow-wrap: anywhere; }
+}
 
 @media (max-width: 720px) {
   .shell { padding: 17px; }
@@ -151,6 +158,6 @@ a.card:hover, a.card:focus-visible {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  a.card, .photo img, .photo-preview, .photo-name { transition: none; }
+  a.card, .photo-preview, .photo-name { transition: none; }
   a.card:hover, a.card:focus-visible { transform: none; }
 }

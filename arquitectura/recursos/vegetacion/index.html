@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vegetación · Ninrold</title>
-  <link rel="stylesheet" href="/assets/site.css?v=vegetacion-7">
-  <script type="module" src="/assets/vegetacion.js?v=vegetacion-7"></script>
+  <meta name="description" content="Busca árboles en planta y en vista para tus dibujos de arquitectura y abre los PNG originales.">
+  <link rel="canonical" href="https://ninrold.com/arquitectura/recursos/vegetacion/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=auditoria-1">
+  <script type="module" src="/assets/vegetacion.js?v=auditoria-1"></script>
 </head>
 <body class="shell vegetation-page">
   <header class="vegetation-toolbar">
@@ -24,7 +27,9 @@
   </header>
   <main>
     <h1>Vegetación</h1>
-    <p id="gallery-status" role="status" hidden></p>
+    <p id="gallery-status" class="visually-hidden" role="status"></p>
+    <p id="gallery-error" hidden>No se pudo abrir la galería. <button id="gallery-retry" type="button">Reintentar</button></p>
+    <noscript><p>Activa JavaScript para buscar y ver las imágenes de la galería.</p></noscript>
     <div class="gallery" id="gallery"></div>
     <button class="gallery-more" id="gallery-more" type="button" hidden>Cargar más imágenes</button>
     <dialog class="viewer" id="viewer" aria-labelledby="image-title">

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ninrold.com/sitemap.xml
