@@ -7,8 +7,8 @@
   <meta name="description" content="Busca árboles en planta y en vista para tus dibujos de arquitectura y abre los PNG originales.">
   <link rel="canonical" href="https://ninrold.com/arquitectura/recursos/vegetacion/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css?v=auditoria-1">
-  <script type="module" src="/assets/vegetacion.js?v=auditoria-1"></script>
+  <link rel="stylesheet" href="/assets/site.css?v=recursos-1">
+  <script type="module" src="/assets/vegetacion.js?v=recursos-1"></script>
 </head>
 <body class="shell vegetation-page">
   <header class="vegetation-toolbar">
@@ -42,6 +42,18 @@
         <a id="original-link" target="_blank" rel="noopener">Abrir original en Google Drive</a>
       </div>
     </dialog>
+
+    <section class="drive-section" data-drive-path="arquitectura/recursos/vegetacion" data-drive-exclude="" hidden>
+      <h2>Más recursos de vegetación</h2>
+      <form class="drive-controls" role="search" hidden>
+        <input type="search" placeholder="Buscar recursos" aria-label="Buscar recursos">
+        <select aria-label="Filtrar por carpeta"><option value="">Todas las carpetas</option></select>
+      </form>
+      <p role="status"></p>
+      <div class="drive-results"></div>
+      <button class="gallery-more" type="button" hidden>Cargar más</button>
+    </section>
+    <script type="module" src="/assets/drive-resources.js"></script>
   </main>
 </body>
 </html>

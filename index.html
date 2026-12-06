@@ -7,7 +7,7 @@
   <meta name="description" content="Sitio de Ninrold Mercado con recursos de arquitectura, secciones de derecho y juegos en línea.">
   <link rel="canonical" href="https://ninrold.com/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/site.css?v=recursos-1">
 </head>
 <body class="shell">
   <header class="top">
@@ -26,6 +26,18 @@
         <a href="/juegos/dinosaurio/">Dinosaurio</a>
       </nav>
     </div>
+
+    <section class="drive-section" data-drive-path="" data-drive-exclude="arquitectura,derecho" hidden>
+      <h2>Más recursos</h2>
+      <form class="drive-controls" role="search" hidden>
+        <input type="search" placeholder="Buscar recursos" aria-label="Buscar recursos">
+        <select aria-label="Filtrar por carpeta"><option value="">Todas las carpetas</option></select>
+      </form>
+      <p role="status"></p>
+      <div class="drive-results"></div>
+      <button class="gallery-more" type="button" hidden>Cargar más</button>
+    </section>
+    <script type="module" src="/assets/drive-resources.js"></script>
   </main>
 </body>
 </html>

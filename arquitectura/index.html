@@ -7,7 +7,7 @@
   <meta name="description" content="Explora las secciones de arquitectura de Ninrold y accede a sus recursos de representación.">
   <link rel="canonical" href="https://ninrold.com/arquitectura/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/site.css?v=recursos-1">
 </head>
 <body class="shell">
   <header class="top">
@@ -21,6 +21,18 @@
       <a class="card" href="herramientas/">Herramientas</a>
       <a class="card" href="biblioteca/">Biblioteca</a>
     </nav>
+
+    <section class="drive-section" data-drive-path="arquitectura" data-drive-exclude="portafolio,biblioteca,herramientas,recursos" hidden>
+      <h2>Archivos de arquitectura</h2>
+      <form class="drive-controls" role="search" hidden>
+        <input type="search" placeholder="Buscar recursos" aria-label="Buscar recursos">
+        <select aria-label="Filtrar por carpeta"><option value="">Todas las carpetas</option></select>
+      </form>
+      <p role="status"></p>
+      <div class="drive-results"></div>
+      <button class="gallery-more" type="button" hidden>Cargar más</button>
+    </section>
+    <script type="module" src="/assets/drive-resources.js"></script>
   </main>
 </body>
 </html>

@@ -161,3 +161,26 @@ a.card:hover, a.card:focus-visible {
   a.card, .photo-preview, .photo-name { transition: none; }
   a.card:hover, a.card:focus-visible { transform: none; }
 }
+
+.drive-section { margin: 36px 0; }
+.drive-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.drive-controls :is(input, select) { min-height: 42px; min-width: 0; max-width: 100%; padding: 8px 10px; background: #fff; border: 1px solid var(--ink); }
+.drive-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(145px, 100%), 1fr)); gap: 12px; }
+.drive-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.drive-card:hover { border-color: var(--ink); }
+.drive-card .drive-label { font-weight: 700; }
+.drive-card small { color: #625e58; text-transform: capitalize; }
+.drive-photo { display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
+.drive-photo img { width: 100%; height: 100%; object-fit: contain; }
+
+.drive-thumbnail { display: block; width: 100%; height: 100%; object-fit: contain; }

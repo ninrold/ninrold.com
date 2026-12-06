@@ -6,7 +6,7 @@
   <title>Portafolio · Ninrold</title>
   <meta name="robots" content="noindex,follow">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/site.css?v=recursos-1">
 </head>
 <body class="shell">
   <header class="top">
@@ -15,7 +15,19 @@
   </header>
   <main>
     <h1>Portafolio</h1>
-    <p>Esta sección todavía no tiene contenido publicado.</p>
+    <p data-drive-empty>Esta sección todavía no tiene contenido publicado.</p>
+
+    <section class="drive-section" data-drive-path="arquitectura/portafolio" data-drive-exclude="" hidden>
+
+      <form class="drive-controls" role="search" hidden>
+        <input type="search" placeholder="Buscar recursos" aria-label="Buscar recursos">
+        <select aria-label="Filtrar por carpeta"><option value="">Todas las carpetas</option></select>
+      </form>
+      <p role="status"></p>
+      <div class="drive-results"></div>
+      <button class="gallery-more" type="button" hidden>Cargar más</button>
+    </section>
+    <script type="module" src="/assets/drive-resources.js"></script>
   </main>
 </body>
 </html>

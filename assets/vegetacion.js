@@ -64,10 +64,10 @@ function appendBatch() {
     picture.className = "photo-preview";
     picture.setAttribute("aria-hidden", "true");
     if (previewObserver) {
-      pendingPreviews.set(picture, file.preview);
+      pendingPreviews.set(picture, file);
       previewObserver.observe(picture);
     } else {
-      setPreview(picture, file.preview);
+      setPreview(picture, file);
     }
 
     const caption = document.createElement("span");
@@ -88,14 +88,30 @@ more.addEventListener("click", () => {
   status.textContent = `Mostrando ${renderedCount} de ${matching.length} imágenes.`;
 });
 
-function setPreview(element, [sheet, column, row]) {
+function setPreview(element, file) {
+  element.replaceChildren();
+  element.style.backgroundImage = "";
+  if (!file.preview) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.className = "drive-thumbnail";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => {
+      element.textContent = "Abrir original";
+    }, { once: true });
+    image.src = `https://drive.google.com/thumbnail?id=${file.id}&sz=w320`;
+    element.append(image);
+    return;
+  }
+  const [sheet, column, row] = file.preview;
   element.style.backgroundImage = `url("${previewFolder}${sheet}")`;
   element.style.backgroundPosition = `${column * 25}% ${row * 100 / 3}%`;
 }
 
 function openImage(file) {
   title.textContent = displayName(file);
-  setPreview(original, file.preview);
+  setPreview(original, file);
   originalLink.href = file.url;
   viewer.showModal();
 }
@@ -107,6 +123,9 @@ async function loadGallery() {
   status.textContent = "Cargando imágenes…";
   search.disabled = category.disabled = true;
   try {
+    const extra = fetch("/assets/drive-resources.json", { cache: "no-cache" })
+      .then((response) => response.ok ? response.json() : [])
+      .catch(() => []);
     const response = await fetch(previewFolder + "catalog.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("No se pudo cargar el catálogo");
     photos = (await response.json()).map((file) => {
@@ -120,6 +139,18 @@ async function loadGallery() {
       }
       return { ...file, url: url.href, searchText: normalize(`${displayName(file)} ${file.name}`) };
     });
+    const knownIds = new Set(photos.map((file) => new URL(file.url).pathname.split("/")[3]));
+    for (const file of await extra) {
+      if (!["vista", "planta"].includes(file.vegetation) ||
+          !/^[a-z0-9_-]+$/i.test(file.id) || knownIds.has(file.id)) continue;
+      photos.push({
+        ...file,
+        category: file.vegetation,
+        url: `https://drive.google.com/file/d/${file.id}/view`,
+        searchText: normalize(`${displayName(file)} ${file.name}`)
+      });
+      knownIds.add(file.id);
+    }
     photos.sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
     search.disabled = category.disabled = false;
     if (retryFocused) search.focus();
