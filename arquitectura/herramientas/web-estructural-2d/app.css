@@ -1,0 +1,77 @@
+.structure { width: min(1420px, 100%); }
+.structure h1 { font-size: clamp(2.15rem, 7.7vw, 7.4rem); margin: clamp(35px, 6vh, 70px) 0 15px; }
+.structure h2 { font-size: 1.15rem; margin: 0; }
+.intro { color: #524d45; margin: 0 0 24px; line-height: 1.5; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.structure :is(button, input, select) {
+  border: 1px solid #b5afa4; border-radius: 0; background: white; padding: 7px 9px;
+  min-width: 0; max-width: 100%; font-size: .88rem;
+}
+.structure button { cursor: pointer; min-height: 35px; }
+.structure button:is(:hover, [aria-pressed=true]):not(:disabled) { border-color: #181817; background: #e9e4d9; }
+.structure button:disabled { opacity: .48; cursor: default; }
+.structure button.primary { background: #b82121; border-color: #b82121; color: white; font-weight: 700; }
+.structure button.primary:hover:not(:disabled) { background: #951a1a; }
+.project { padding: 10px 0; border-block: 1px solid var(--line); }
+.project .primary { margin-left: auto; }
+#status { min-height: 1.2em; margin: 12px 0; font-size: .88rem; }
+#status[data-error] { color: #aa2020; font-weight: 700; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 345px); gap: 16px; align-items: start; }
+.drawing, .inspector, #results { background: #fff; border: 1px solid #262521; min-width: 0; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; }
+.canvas-wrap { border-block: 1px solid var(--line); background: #fcfbf7; }
+#drawing { width: 100%; height: clamp(290px, 51vh, 580px); display: block; touch-action: manipulation; cursor: crosshair; }
+.hint, .view { margin: 9px 12px; font-size: .82rem; color: #4f4b44; }
+.view { padding: 0 0 5px; gap: 12px; }
+.view input { width: 75px; }
+#coordinates { margin-left: auto; font-variant-numeric: tabular-nums; }
+.structure details { border-top: 1px solid var(--line); }
+.structure summary { cursor: pointer; font-weight: 700; padding: 11px 12px; }
+.inspector form { padding: 0 12px 13px; }
+.inspector :is(form, fieldset) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.inspector fieldset { grid-column: 1 / -1; margin: 0; min-width: 0; border: 1px solid var(--line); padding: 6px; }
+.inspector legend { font-size: .78rem; }
+.inspector label { display: grid; gap: 3px; font-size: .76rem; }
+.inspector .check { display: flex; align-items: center; }
+.wide { grid-column: 1 / -1; }
+#results { margin: 16px 0; }
+#balance, #probe-result, #steps { margin: 0; padding: 0 12px 12px; overflow-wrap: anywhere; }
+.result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scroll { overflow: auto; min-width: 0; }
+.structure table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.structure caption { text-align: left; font-weight: 700; padding: 9px; }
+.structure :is(th, td) { padding: 7px; text-align: left; border: 1px solid var(--line); white-space: nowrap; }
+.structure th { background: #f0ede5; }
+#probe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 12px 8px; font-size: .85rem; }
+#probe input { width: 100px; }
+#steps h3 { margin: 20px 0 8px; font-size: 1rem; }
+#steps pre { overflow: auto; background: #f4f1ea; padding: 10px; font-size: .78rem; }
+.guide { margin-top: 18px; line-height: 1.5; }
+.guide p { padding: 0 12px; font-size: .92rem; }
+@media (max-width: 800px) {
+  .workspace, .result-grid { grid-template-columns: 1fr; }
+  .structure { padding: 14px; }
+  .project .primary { margin-left: 0; }
+}
+@media print {
+  body.structure { background: white; width: 100%; padding: 0; color: black; }
+  .structure h1 { margin: 0 0 10px; font-size: 26pt; }
+  .structure :is(.top, .project, #status, .inspector, .drawing .actions, .hint, .view, #point-detail, .guide) { display: none; }
+  .workspace, .result-grid { display: block; }
+  .drawing, #results { border: 0; }
+  #drawing { height: 260px; }
+  .scroll, #steps pre { overflow: visible; }
+  #steps pre { white-space: pre-wrap; }
+  .structure tr { break-inside: avoid; }
+}
+.print-figures { display: none; }
+@media print {
+  .print-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .print-figures figure { margin: 0; break-inside: avoid; }
+  .print-figures img { display: block; width: 100%; }
+  .structure :is(th, td) { padding: 4px; font-size: 8pt; }
+}
+.report-method { display: block; padding: 0 12px 8px; font-size: .85rem; }
+@media screen {
+  #steps { overflow-x: auto; }
+}
