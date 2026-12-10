@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WEB ESTRUCTURAL 2D · Ninrold</title>
+  <meta name="description" content="Modelá vigas, pórticos y cerchas, consultá diagramas y exportá la memoria de cálculo.">
+  <link rel="canonical" href="https://ninrold.com/arquitectura/herramientas/web-estructural-2d/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css?v=recursos-1">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="shell structure">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Ninrold</a>
+    <nav aria-label="Ruta"><a href="/arquitectura/">Arquitectura</a><a href="../">Herramientas</a></nav>
+  </header>
+  <main>
+    <h1>Web estructural 2D</h1>
+    <p class="intro">Modelá vigas, pórticos y cerchas. Calculá reacciones, esfuerzos y desplazamientos por rigidez matricial.</p>
+    <div class="actions project" aria-label="Proyecto">
+      <label for="example" class="visually-hidden">Modelo de ejemplo</label>
+      <select id="example">
+        <option value="">Elegir modelo</option>
+        <option value="beam">Viga biapoyada</option>
+        <option value="continuous">Viga continua</option>
+        <option value="portal">Pórtico con carga lateral</option>
+        <option value="truss">Cercha triangular</option>
+        <option value="blank">Modelo vacío</option>
+      </select>
+      <button type="button" id="open-model">Abrir JSON</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" id="save">Guardar JSON</button>
+      <button type="button" id="print" disabled>Imprimir / PDF</button>
+      <button type="button" id="analyze" class="primary">Analizar</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="workspace">
+      <section class="drawing" aria-labelledby="drawing-title">
+        <div class="section-head">
+          <h2 id="drawing-title">Modelo</h2>
+          <div class="actions" aria-label="Edición gráfica">
+            <button type="button" data-mode="select" aria-pressed="true">Seleccionar</button>
+            <button type="button" data-mode="node" aria-pressed="false">+ Nudo</button>
+            <button type="button" data-mode="member" aria-pressed="false">+ Barra</button>
+            <button type="button" id="fit">Centrar</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="drawing" aria-label="Vista gráfica de la estructura. Podés editar todos los valores desde los formularios."></canvas>
+        </div>
+        <p id="hint" class="hint">Seleccioná un nudo o una barra en el dibujo o en el panel de edición.</p>
+        <div class="actions view">
+          <label>Vista
+            <select id="view">
+              <option value="model">Geometría y cargas</option>
+              <option value="reactions" disabled>Reacciones</option>
+              <option value="N" disabled>Axial N</option>
+              <option value="V" disabled>Cortante V</option>
+              <option value="M" disabled>Momento M</option>
+              <option value="deflection" disabled>Deformada</option>
+            </select>
+          </label>
+          <label>Grilla (m) <input type="number" id="grid" value="0.5" min="0.01" step="any"></label>
+          <span id="coordinates" aria-hidden="true"></span>
+        </div>
+      </section>
+      <aside class="inspector" aria-label="Edición numérica">
+        <div class="section-head">
+          <h2>Editar</h2>
+          <div class="actions"><button id="undo" type="button" disabled>Deshacer</button><button id="redo" type="button" disabled>Rehacer</button></div>
+        </div>
+        <details open>
+          <summary>Nudos y apoyos</summary>
+          <form id="node-form">
+            <label class="wide">Nudo <select id="node-select"></select></label>
+            <label>X (m) <input name="x" type="number" step="any" required></label>
+            <label>Y (m) <input name="y" type="number" step="any" required></label>
+            <label class="wide">Apoyo <select name="support">
+              <option value="libre">Libre</option><option value="articulado">Articulado</option>
+              <option value="movilY">Móvil · restringe Y</option><option value="movilX">Móvil · restringe X</option>
+              <option value="empotrado">Empotrado</option>
+            </select></label>
+            <fieldset>
+              <legend>Cargas nodales</legend>
+              <label>Fx (kN) <input name="fx" type="number" step="any" required></label>
+              <label>Fy (kN) <input name="fy" type="number" step="any" required></label>
+              <label>Momento (kN·m) <input name="m" type="number" step="any" required></label>
+            </fieldset>
+            <fieldset>
+              <legend>Movimientos impuestos</legend>
+              <label>ΔX (mm) <input name="dx" type="number" step="any" required></label>
+              <label>ΔY (mm) <input name="dy" type="number" step="any" required></label>
+              <label>Giro (mrad) <input name="rz" type="number" step="any" required></label>
+            </fieldset>
+            <div class="actions wide"><button type="submit">Aplicar nudo</button><button data-delete="node" type="button">Eliminar</button></div>
+          </form>
+        </details>
+        <details open>
+          <summary>Barras y secciones</summary>
+          <form id="member-form">
+            <label class="wide">Barra <select id="member-select"></select></label>
+            <label>Desde <select name="a" required></select></label>
+            <label>Hasta <select name="b" required></select></label>
+            <label class="wide">Tipo <select name="type">
+              <option value="frame">Viga / pórtico</option><option value="truss">Cercha (solo axial)</option>
+            </select></label>
+            <label>E (GPa) <input name="e" type="number" min="0" step="any" required></label>
+            <label>A (m²) <input name="area" type="number" min="0" step="any" required></label>
+            <label>I (m⁴) <input name="inertia" type="number" min="0" step="any" required></label>
+            <fieldset data-frame>
+              <legend>Rótulas en extremos</legend>
+              <label class="check"><input name="releaseA" type="checkbox"> Desde</label>
+              <label class="check"><input name="releaseB" type="checkbox"> Hasta</label>
+            </fieldset>
+            <fieldset data-frame>
+              <legend>Carga distribuida (kN/m)</legend>
+              <label>qx inicial <input name="qx0" type="number" step="any" required></label>
+              <label>qy inicial <input name="qy0" type="number" step="any" required></label>
+              <label>qx final <input name="qx1" type="number" step="any" required></label>
+              <label>qy final <input name="qy1" type="number" step="any" required></label>
+            </fieldset>
+            <div class="actions wide"><button type="submit">Aplicar barra</button><button data-delete="member" type="button">Eliminar</button></div>
+          </form>
+        </details>
+      </aside>
+    </div>
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="section-head"><h2 id="results-title">Resultados</h2></div>
+      <p id="balance"></p>
+      <div class="result-grid">
+        <div class="scroll"><table id="node-results"></table></div>
+        <div class="scroll"><table id="member-results"></table></div>
+      </div>
+      <details id="point-detail">
+        <summary>Consultar una sección de barra</summary>
+        <form id="probe">
+          <label>Barra <select id="probe-member"></select></label>
+          <label>Distancia desde el inicio (m) <input id="probe-x" type="number" min="0" value="0" step="any" required></label>
+          <button>Consultar</button>
+        </form>
+        <p id="probe-result" role="status"></p>
+      </details>
+      <details id="report">
+        <summary>Memoria de cálculo</summary>
+        <label class="report-method">Método
+          <select id="method"><option value="matrix">Rigidez matricial</option></select>
+        </label>
+        <div id="steps"></div>
+      </details>
+    </section>
+    <details class="guide">
+      <summary>Unidades y alcance del modelo</summary>
+      <p>Usá X hacia la derecha, Y hacia arriba y giro antihorario positivo. Para una carga vertical hacia abajo, ingresá un valor negativo en Fy o qy. qx y qy se miden en ejes globales por metro de barra y varían linealmente entre los extremos. Para una carga puntual dentro de una barra, dividila en ese punto y aplicá la carga al nuevo nudo.</p>
+      <p>N positivo indica tracción. V y M siguen la convención del extremo izquierdo del tramo, con dM/dx = V y M positivo de flexión sagante en una viga orientada hacia la derecha. Los valores locales se leen desde el nudo de inicio hacia el final.</p>
+      <p>Modelo elástico lineal de primer orden, con elementos rectos prismáticos de Euler–Bernoulli y cerchas axiales. Uso académico y de predimensionado conceptual. Para obra, el diseño y las verificaciones normativas requieren revisión profesional.</p>
+    </details>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
